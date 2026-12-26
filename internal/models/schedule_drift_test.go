@@ -5,7 +5,7 @@ import (
 	"time"
 )
 
-func TestSchedule_ComputeNextRun_DSTGapDailyAndWeekly(t *testing.T) {
+func TestSchedule_ComputeNextRun_DSTGapCalendarRecurrences(t *testing.T) {
 	location, err := time.LoadLocation("America/New_York")
 	if err != nil {
 		t.Fatalf("load timezone: %v", err)
@@ -43,6 +43,16 @@ func TestSchedule_ComputeNextRun_DSTGapDailyAndWeekly(t *testing.T) {
 			gapWant:  time.Date(2026, time.March, 8, 3, 30, 0, 0, location),
 			nextFrom: time.Date(2026, time.March, 8, 3, 30, 0, 0, location),
 			nextWant: time.Date(2026, time.March, 15, 2, 30, 0, 0, location),
+		},
+		{
+			name:     "monthly",
+			runAt:    time.Date(2026, time.February, 8, 2, 30, 0, 0, location).UTC(),
+			repeat:   RepeatMonthly,
+			interval: 1,
+			gapFrom:  time.Date(2026, time.February, 8, 2, 30, 0, 0, location),
+			gapWant:  time.Date(2026, time.March, 8, 3, 30, 0, 0, location),
+			nextFrom: time.Date(2026, time.March, 8, 3, 30, 0, 0, location),
+			nextWant: time.Date(2026, time.April, 8, 2, 30, 0, 0, location),
 		},
 	}
 

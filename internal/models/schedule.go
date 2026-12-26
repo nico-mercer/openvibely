@@ -152,6 +152,11 @@ func (s *Schedule) ComputeNextRun(from time.Time) *time.Time {
 func localCalendarOccurrence(anchor time.Time, days int) time.Time {
 	date := time.Date(anchor.Year(), anchor.Month(), anchor.Day()+days, 12, 0, 0, 0, time.UTC)
 	year, month, day := date.Date()
+	return resolveCalendarTime(anchor, year, month, day)
+}
+
+// resolveCalendarTime shifts skipped wall times forward by the transition gap.
+func resolveCalendarTime(anchor time.Time, year int, month time.Month, day int) time.Time {
 	occurrence := time.Date(year, month, day, anchor.Hour(), anchor.Minute(), anchor.Second(), anchor.Nanosecond(), anchor.Location())
 	if occurrence.Year() == year && occurrence.Month() == month && occurrence.Day() == day &&
 		occurrence.Hour() == anchor.Hour() && occurrence.Minute() == anchor.Minute() &&
@@ -192,9 +197,7 @@ func AddMonthsClamped(anchor time.Time, months int) time.Time {
 	if last := lastDayOfMonth(year, targetMonth, anchor.Location()); day > last {
 		day = last
 	}
-	return time.Date(year, targetMonth, day,
-		anchor.Hour(), anchor.Minute(), anchor.Second(), anchor.Nanosecond(),
-		anchor.Location())
+	return resolveCalendarTime(anchor, year, targetMonth, day)
 }
 
 // lastDayOfMonth returns the final calendar day of the given month, accounting
